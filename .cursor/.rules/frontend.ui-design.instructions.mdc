@@ -1,0 +1,563 @@
+---
+alwaysApply: false
+---
+# AI Coding Agent와 인간 UI 설계자/개발자를 위한 UI 설계서 작성 지침
+
+> [!IMPORTANT]
+> 이 문서는 Vue 3 + Element Plus + Tailwind CSS 기반 UI 설계서 작성을 위한 **참조 표준 문서**입니다.
+> 
+> **문서 목적**:
+> - UI 설계서 HTML 작성 시 준수해야 하는 모든 규칙과 표준 정의
+> - 프로젝트 전체의 UI/UX 일관성 유지를 위한 디자인 시스템 제공
+> - 개발자가 UI 설계서를 보고 즉시 코드 작성이 가능하도록 상세한 명세 제공
+>
+> **적용 범위**:
+> - UI 설계서 HTML 파일 작성 (`docs/02.design/02.ui/{{ fileName }}/`)
+- Mock 데이터 생성 (`docs/02.design/02.ui/common/api/v1/`, `.json` 확장자 포함)
+> - UI 요소 명세 작성 (우측 명세 영역)
+>
+> **참고**: 실제 프론트엔드 개발 지침은 `.cursor/rules/frontend.dev.instructions.mdc`를 참조하세요.
+
+## 1. UI 설계서 작성 기본 원칙
+
+### 1.1 UI 설계서의 목적
+- **AI 개발자 지원**: UI 설계서를 보고 개발자가 즉시 코드 작성 가능하도록 상세한 명세 제공
+- **요구사항 시각화**: Task 정의서의 추상적인 요구사항을 구체적인 UI로 표현
+- **일관성 유지**: 프로젝트 전체의 UI/UX 일관성을 위한 디자인 시스템 적용
+- **의사소통 도구**: 개발자, 디자이너, 기획자 간의 명확한 의사소통 수단
+
+### 1.2 UI 설계서 HTML 기술 스택
+- **프레임워크**: Vue v3.5.18 (CDN) - UI 동작 구현용
+- **UI 라이브러리**: Element Plus v2.11.4 (CDN) - 모든 UI 컴포넌트 기반
+- **스타일링**: Tailwind CSS v3.4.17 (CDN) - 레이아웃 및 유틸리티 스타일
+- **아이콘**: @element-plus/icons-vue (CDN)
+- **HTTP 클라이언트**: Axios v1.11.0 (CDN) - Mock 데이터 로드용 (UI 설계서 HTML 전반에서 axios 사용을 표준으로 하며 `fetch` 사용 금지)
+- **언어**: JavaScript (ES6) - 빌드 프로세스 없이 브라우저에서 직접 실행
+
+### 1.3 UI 설계서 작성 핵심 원칙
+- **좌우 2섹션 레이아웃**: 좌측 UI 구현 + 우측 상세 명세
+- **번호 매핑**: 좌측 UI 요소에 번호를 부여하고 우측 명세에서 동일 번호로 설명
+- **Element Plus 우선**: 모든 UI 요소는 Element Plus 컴포넌트 기반으로 구현
+- **Mock 데이터 활용**: DB 스키마 기반 Mock 데이터로 실제 동작 구현
+- **실행 가능성**: VSCode Live Server로 바로 열어서 동작 확인 가능한 완전한 HTML
+
+## 2. UI 설계서 HTML 구조 (UI Design Document Structure)
+
+### 2.1 전체 HTML 파일 템플릿
+
+UI 설계서 HTML 파일의 기본 구조는 다음과 같습니다:
+
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[페이지 제목] - UI 설계서</title>
+    
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3.5.18/dist/vue.global.js"></script>
+    <!-- Vue Router -->
+    <script src="https://unpkg.com/vue-router@4.5.1/dist/vue-router.global.js"></script>
+    
+    <!-- Element Plus -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus@2.11.4/dist/index.css" />
+    <link rel="stylesheet" href="../common/style/element-plus@2.11.4/dist/index.css" />
+    <script src="https://unpkg.com/element-plus@2.11.4/dist/index.full.js"></script>
+    <script src="https://unpkg.com/element-plus@2.11.4/dist/locale/ko.js"></script>
+    
+    <!-- Element Plus Icons -->
+    <script src="https://unpkg.com/@element-plus/icons-vue@2.3.2/dist/index.iife.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    
+    <!-- Axios -->
+    <script src="https://unpkg.com/axios@1.11.0/dist/axios.min.js"></script>
+    
+    <!-- 공통 스타일 -->
+    <link rel="stylesheet" href="../common/style/style.css">
+    
+    <!-- 공통 기능 스크립트 -->
+    <script src="../common/js/index.js"></script>
+</head>
+<body>
+    <div class="design-container">
+        <!-- 좌측: UI 구현 영역 -->
+        <div class="ui-area">
+            <div id="app">
+                <!-- Element Plus 기반 UI 구현 -->
+            </div>
+        </div>
+        
+        <!-- 우측: 명세 영역 -->
+        <div class="spec-area">
+            <!-- 명세 내용 -->
+        </div>
+    </div>
+    
+    <script>
+        // Vue 애플리케이션 구현
+    </script>
+</body>
+</html>
+```
+
+### 2.2 좌우 2섹션 레이아웃
+
+UI 설계서는 좌측 UI 구현과 우측 명세 영역으로 구성됩니다:
+
+```html
+<div class="design-container">
+  <!-- 좌측: UI 구현 영역 -->
+  <div class="ui-area">
+    <div id="app">
+      <!-- Element Plus 기반 UI 구현 -->
+      <!-- 각 인터랙션 요소에 circle-number 부여 -->
+    </div>
+  </div>
+  
+  <!-- 우측: 명세 영역 (기본 350px, 리사이즈 가능) -->
+  <div class="spec-area">
+    <h2>페이지 제목</h2>
+    <p class="page-url">페이지 URL</p>
+    
+    <!-- 각 UI 요소 상세 명세 -->
+    <div class="spec-title">
+      <span class="circle-number-desc">1</span> 컴포넌트명
+    </div>
+    <p class="spec-desc-main">기능 설명</p>
+    <!-- ... -->
+  </div>
+</div>
+```
+
+**레이아웃 특징**:
+- `.design-container`: 좌우 2섹션을 감싸는 컨테이너
+- `.ui-area`: 좌측 UI 구현 영역 (가변 너비, 브라우저 크기에 따라 자동 조정)
+- `.spec-area`: 우측 명세 영역 (기본 350px, 드래그로 리사이즈 가능)
+- 우측 영역 토글 시 좌측의 `.circle-number`도 함께 숨김 처리
+
+### 2.3 우측 명세 영역 표준 구조
+
+우측 명세 영역은 각 UI 요소에 대한 상세 설명을 제공합니다:
+
+```html
+<!-- 페이지 기본 정보 -->
+<h2 class="text-sm font-bold border-b pb-2 mb-4">페이지 제목</h2>
+<p class="text-xs text-gray-500 mt-1">페이지 URL (예: /partner/notice/list)</p>
+
+<!-- UI 요소별 상세 명세 -->
+<div class="mt-4 space-y-4">
+  <div>
+    <p class="spec-title">
+      <span class="circle-number-desc">1</span> 컴포넌트명 (el-component)
+    </p>
+    <p class="spec-desc-main">구체적 기능 설명</p>
+    
+    <p class="spec-subtitle">상호작용</p>
+    <p class="spec-desc">• 사용자 인터랙션 방식</p>
+    
+    <p class="spec-subtitle">데이터 흐름</p>
+    <p class="spec-desc">• API 호출 과정 또는 Mock 데이터 로드 방식</p>
+    
+    <p class="spec-subtitle">상태 변화</p>
+    <p class="spec-desc">• 로딩/성공/오류 상태 처리</p>
+  </div>
+</div>
+
+<!-- 팝업 및 모달 컴포넌트 (해당시) -->
+<div class="mt-8">
+  <h3 class="text-sm font-bold border-b pb-2 mb-4">팝업 및 모달 컴포넌트</h3>
+  <div>
+    <p class="spec-title">
+      팝업 제목
+      <button class="spec-popup-button" onclick="openPopup()">확인</button>
+    </p>
+    <p class="spec-desc-main">팝업 기능 설명</p>
+  </div>
+</div>
+```
+
+### 2.4 번호 매핑 시스템
+
+좌측 UI와 우측 명세를 연결하는 번호 체계:
+
+**좌측 UI**: `.circle-number` 클래스로 번호 표시
+```html
+<div style="position: relative;">
+  <span class="circle-number">1</span>
+  <el-button type="primary">검색</el-button>
+</div>
+```
+
+**우측 명세**: `.circle-number-desc` 클래스로 동일 번호 표시
+```html
+<p class="spec-title">
+  <span class="circle-number-desc">1</span> 검색 버튼 (el-button)
+</p>
+```
+
+**토글 기능**: 우측 영역을 숨기면 좌측의 `.circle-number`도 함께 숨겨짐 (`common/js/index.js`에서 자동 처리)
+
+## 3. 디렉토리 및 파일 구조 (Directory & File Structure)
+
+### 3.1 UI 설계서 디렉토리 구조
+```
+docs/02.design/02.ui/
+├── common/                                    # 공통 리소스
+│   ├── api/v1/                              # Mock 데이터
+│   ├── js/                                   # 공통 JavaScript
+│   │   └── index.js                         # UI 설계서 토글/리사이즈 기능
+│   └── style/                                # 공통 스타일
+│       ├── element-plus@2.11.4/             # Element Plus 오버라이드
+│       │   └── dist/
+│       │       └── index.css                # 커스텀 Element Plus 스타일
+│       └── style.css                        # UI 설계서 전용 스타일
+│
+└── {{ fileName }}/                           # 기능별 UI 설계서 디렉토리
+    └── [HTML 파일들]                        # 파일명 규칙은 섹션 5.2 참조
+```
+
+**디렉토리명 규칙**:
+- `{{ fileName }}`: `{{ systemName }}-{{ 3digitSeqNum }}.{{ 1depthMenuName }}-{{ 2depthMenuName }}-{{ 3depthMenuName }}`
+- 예시: `파트너시스템-001.공지관리-공지사항관리`
+
+**HTML 파일명 규칙**: 섹션 5.2 참조
+
+### 3.2 핵심 파일 설명
+
+#### 공통 리소스 파일
+- **common/api/v1/[resource].json**: DB 스키마 기반 Mock 데이터
+  - Task 정의서와 DB 스키마(`backend/src/main/resources/h2/schema.sql`)를 기반으로 생성
+  - UI 설계서 HTML에서 axios(`axios.get`)로 로드 (예: `../common/api/v1/brand-masters.json`)
+  - 실제 API 응답 형식과 동일한 구조 유지
+  - Backend API와 동일한 경로 패턴으로 전환 시 변경 최소화
+
+- **common/js/index.js**: UI 설계서 전용 JavaScript
+  - 우측 명세 영역 토글/리사이즈 기능 (`UIDesignToggle` 클래스)
+  - circle-number 표시/숨김 제어
+  - 로컬스토리지 상태 저장 및 복원
+
+- **common/style/style.css**: UI 설계서 전용 스타일
+  - `.design-container`: 좌우 2섹션 레이아웃 컨테이너
+  - `.ui-area`: 좌측 UI 구현 영역 (가변 너비)
+  - `.spec-area`: 우측 명세 영역 (기본 350px, 리사이즈 가능)
+  - `.circle-number`: UI 요소 번호 표시 스타일
+  - `.circle-number-desc`: 명세 영역 번호 표시 스타일
+  - `.spec-title`, `.spec-desc`, `.spec-subtitle`: 명세 타이포그래피
+
+- **common/style/element-plus@2.11.4/dist/index.css**: Element Plus 커스텀 스타일
+  - 공식 Element Plus CSS를 복사하여 프로젝트 요구사항에 맞게 오버라이드
+  - UI 설계서에서만 사용 (`<link rel="stylesheet" href="../common/style/element-plus@2.11.4/dist/index.css" />`)
+
+#### 기능별 HTML 파일
+
+각 기능별 디렉토리(`{{ fileName }}/`) 내 HTML 파일 구성은 **섹션 5.2 HTML 파일명 규칙**을 참조하세요.
+
+## 4. Element Plus 컴포넌트 사용 규칙
+
+### 4.1 필수 준수 사항
+- **모든 UI는 Element Plus 기반**: 커스텀 컴포넌트 생성 금지
+- **테이블**: `el-table-v2` 컴포넌트 필수 사용
+- **페이지네이션**: `layout="sizes, prev, pager, next"` 형식 사용
+- **아이콘**: `ElementPlusIconsVue` 컴포넌트로 `<component :is="..." />` 처리
+- **테이블과 페이지네이션**: Virtualized Scrolling과 페이지네이션은 함께 사용 금지
+
+### 4.2 테이블 구현 패턴
+
+#### 4.2.1 필수 준수 사항
+- **순번 컬럼 제거**: 테이블에 순번 컬럼을 추가하지 않습니다
+- **dataKey 필수**: 모든 컬럼에 `dataKey` 속성 필수 (데이터 바인딩용)
+- **cellRenderer에서 Element Plus 컴포넌트 사용**:
+  - 문자열 참조 금지: `'el-button'` (❌) 
+  - 컴포넌트 객체 참조: `ElementPlus.ElButton` (✅)
+  - 텍스트는 `{ default: () => '텍스트' }` 형식으로 전달
+- **Virtualized Scrolling과 페이지네이션 분리**: 두 기능은 함께 사용하면 안 됩니다
+  - **페이지네이션 사용 시**: Virtualized Scrolling 비활성화 (고정 높이 제거)
+  - **Virtualized Scrolling 사용 시**: 페이지네이션 제거
+- **반응형 너비**: 테이블 전체 너비는 브라우저 크기에 따라 가변 (`el-auto-resizer` 사용)
+- **가변 컬럼**: 컬럼 중 최소 1개는 `flexGrow: 1`로 설정 (보통 설명, 제목 등 긴 텍스트 컬럼)
+
+#### 4.2.2 패턴 A: 페이지네이션 사용 (권장)
+```html
+<!-- 테이블 영역 -->
+<div class="bg-white border border-gray-300 rounded-md mb-4 p-4">
+    <el-auto-resizer>
+        <template #default="{ width }">
+            <el-table-v2
+                :columns="tableColumns"
+                :data="displayData"
+                :width="width"
+                :height="Math.min(displayData.length * 32 + 32, 512)"
+                :header-height="32"
+                :row-height="32"
+                :sort-by="sortState"
+                @column-sort="onSort"
+                @row-click="onRowClick"
+                :fixed="false"
+            />
+        </template>
+    </el-auto-resizer>
+</div>
+
+<!-- 페이지네이션 -->
+<div class="flex justify-center">
+    <el-pagination
+        v-model:current-page="pagination.currentPage"
+        v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]"
+        :total="pagination.total"
+        layout="sizes, prev, pager, next"
+        @size-change="handleSizeChange"
+        @current-change="handleCurrentChange"
+    />
+</div>
+```
+
+```javascript
+// 현재 페이지의 데이터만 slice하여 표시
+const displayData = computed(() => {
+    const start = (pagination.value.currentPage - 1) * pagination.value.pageSize;
+    return filteredData.value.slice(start, start + pagination.value.pageSize);
+});
+
+// 컬럼 정의: dataKey 필수, 최소 1개는 flexGrow: 1로 가변 설정
+const tableColumns = [
+    { key: 'code', dataKey: 'code', title: '코드', width: 120, align: 'center', sortable: true },
+    { key: 'name', dataKey: 'name', title: '이름', width: 200, align: 'left', sortable: true },
+    { key: 'description', dataKey: 'description', title: '설명', width: 250, align: 'left', flexGrow: 1 },  // 가변
+    { 
+        key: 'status', 
+        dataKey: 'status', 
+        title: '상태', 
+        width: 100, 
+        align: 'center',
+        cellRenderer: ({ rowData }) => {
+            const h = Vue.h;
+            return h(
+                ElementPlus.ElTag,
+                { type: rowData.isActive ? 'success' : 'info', size: 'small' },
+                { default: () => rowData.isActive ? '활성' : '비활성' }
+            );
+        }
+    },
+    {
+        key: 'actions',
+        dataKey: 'actions',
+        title: '작업',
+        width: 140,
+        align: 'center',
+        cellRenderer: ({ rowData }) => {
+            const h = Vue.h;
+            return h('div', { class: 'flex justify-center space-x-2' }, [
+                h(
+                    ElementPlus.ElButton,
+                    { type: 'primary', size: 'small', onClick: () => handleEdit(rowData) },
+                    { default: () => '수정' }
+                ),
+                h(
+                    ElementPlus.ElButton,
+                    { type: 'danger', size: 'small', onClick: () => handleDelete(rowData) },
+                    { default: () => '삭제' }
+                )
+            ]);
+        }
+    }
+];
+```
+
+#### 4.2.3 패턴 B: Virtualized Scrolling 사용 (대용량 데이터)
+```html
+<!-- 페이지네이션 없이 Virtualized Scrolling만 사용 -->
+<div class="bg-white border border-gray-300 rounded-md mb-4 p-4">
+    <div style="height: 512px;">
+        <el-auto-resizer>
+            <template #default="{ height, width }">
+                <el-table-v2
+                    :columns="tableColumns"
+                    :data="allData"
+                    :width="width"
+                    :height="height"
+                    :header-height="32"
+                    :row-height="32"
+                    :fixed="false"
+                />
+            </template>
+        </el-auto-resizer>
+    </div>
+</div>
+```
+
+**패턴 선택 기준**:
+- 패턴 A (페이지네이션 사용) - 대용량 데이터 (1,000건 이상)
+- 패턴 B (Virtualized Scrolling 사용) - 대부분의 경우 사용
+
+### 4.3 팝업/모달 처리
+- **확인 다이얼로그**: `ElMessageBox.confirm()` 사용
+- **알림**: `ElMessage` 또는 `ElNotification` 사용
+- **모달**: `el-dialog` 컴포넌트 사용
+- **브라우저 기본 alert/confirm 사용 금지**
+
+### 4.4 아이콘 사용
+
+Element Plus 아이콘은 다음과 같이 사용합니다:
+
+```html
+<!-- 아이콘 직접 사용 -->
+<el-icon><component :is="Search" /></el-icon>
+
+<!-- 버튼에 아이콘 추가 -->
+<el-button type="primary" :icon="Search">검색</el-button>
+```
+
+```javascript
+// Vue 애플리케이션에서 아이콘 컴포넌트 사용
+const { Search, Edit, Delete, Plus } = ElementPlusIconsVue;
+
+createApp({
+  setup() {
+    return { Search, Edit, Delete, Plus };
+  }
+}).use(ElementPlus).mount('#app');
+```
+
+### 4.5 폼 유효성 검증
+
+#### 4.5.1 한글 입력 검증
+- **한글 입력 시 자모 조합 고려**: 한글 입력 중 자음(`ㄱ-ㅎ`), 모음(`ㅏ-ㅣ`), 완성형 한글(`가-힣`)을 모두 허용해야 합니다.
+- **정규식 패턴**: `/^[가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z0-9\s]+$/` (한글 자모 조합 중에도 유효)
+- **Element Plus 폼 유효성 검증**: `el-form`의 `rules` 속성 활용
+
+#### 4.5.2 유효성 검증 trigger
+- **blur**: 입력 필드를 벗어날 때 검증
+
+## 5. 파일명 및 네이밍 규칙
+
+### 5.1 UI 설계서 디렉토리명
+- **형식**: `{{ systemName }}-{{ 3digitSeqNum }}.{{ 1depthMenuName }}-{{ 2depthMenuName }}-{{ 3depthMenuName }}`
+- **예시**: `파트너시스템-001.공지관리-공지사항관리`
+
+### 5.2 HTML 파일명
+
+| 파일명 | 용도 | 설명 |
+|--------|------|------|
+| `index.html` | 목록/조회 화면 | 검색 폼 + 데이터 테이블 + 페이지네이션 |
+| `detail.html` | 상세 화면 | 읽기 전용 정보 표시 |
+| `edit.html` | 등록/수정 화면 | 입력 폼 + 등록/수정 버튼 (권장) |
+| `create.html` | 등록 전용 화면 | 입력 폼 + 등록 버튼 |
+| `update.html` | 수정 전용 화면 | 입력 폼 + 수정/삭제 버튼 |
+| `popup01.html` | 팝업/모달 화면 | 독립적인 팝업 기능 (번호는 01, 02, ...) |
+
+**파일명 규칙**:
+- 등록/수정 기능은 가능하면 `edit.html` 1개 파일로 통합 처리 권장
+- 별도 파일이 필요한 경우에만 `create.html`, `update.html` 분리
+- 팝업은 `popup` + 2자리 순번 + `.html` 형식 (예: `popup01.html`, `popup02.html`)
+
+### 5.3 Mock 데이터 파일명
+- **형식**: `[resource].json` (소문자 + 하이픈)
+- **예시**: `brand-masters.json`, `notices.json`, `evaluation-items.json`
+
+### 5.4 변수/함수명
+- **변수/함수**: `camelCase` (e.g., `tableData`, `fetchNotices`)
+- **상수**: `SCREAMING_SNAKE_CASE` (e.g., `API_BASE_URL`)
+
+## 6. Mock 데이터 생성 규칙
+
+### 6.1 Mock 데이터 생성 원칙
+- **DB 스키마 기반**: `database/schemas/create_tables_phase1_2.sql` 파일의 테이블 구조를 기반으로 생성
+- **Task 정의서 반영**: Task 정의서의 데이터 요구사항을 반영하여 현실적인 데이터 생성
+- **API 응답 형식**: 실제 Backend API 응답 형식과 동일하게 구성
+- **파일 형식**: `.json` 확장자를 포함하여 저장 (예: `brand-masters.json`, `notices.json`)
+
+### 6.2 Mock 데이터 구조
+```json
+{
+  "result_code": "I0001",
+  "result_message": "정상적으로 처리되었습니다",
+  "data": [
+    {
+      "brandId": 1,
+      "brandName": "브랜드1",
+      "brandCode": "BR001",
+      "isActive": true,
+      "createdAt": "2025-01-15T10:30:00",
+      "updatedAt": "2025-01-15T10:30:00"
+    }
+  ],
+  "totalCount": 100
+}
+```
+
+### 6.3 데이터 로드 방식
+UI 설계서 HTML에서 axios를 사용해 Mock 데이터를 로드합니다 (`fetch` 사용 금지):
+
+```javascript
+const { createApp, ref, computed, onMounted } = Vue;
+
+createApp({
+  setup() {
+    const tableData = ref([]);
+    
+    onMounted(async () => {
+      try {
+        const response = await axios.get('../common/api/v1/brand-masters.json');
+        const result = response.data;
+        tableData.value = result.data;
+      } catch (error) {
+        console.error('데이터 로드 실패:', error);
+      }
+    });
+    
+    return { tableData };
+  }
+}).use(ElementPlus).mount('#app');
+```
+
+## 7. UI 설계서 검증 및 확인
+
+### 7.1 자체 검증 체크리스트
+- [ ] Task 정의서의 모든 기능 요구사항이 UI로 표현되었는가?
+- [ ] 모든 인터랙션 요소에 번호가 부여되었는가?
+- [ ] 우측 명세에 각 요소의 상세 설명이 작성되었는가?
+- [ ] Element Plus 컴포넌트만 사용하였는가?
+- [ ] VSCode Live Server로 열었을 때 정상 동작하는가?
+
+### 7.2 품질 기준
+- **완성도**: Task 정의서의 모든 기능 요구사항이 UI로 표현됨
+- **일관성**: Element Plus 디자인 시스템 완전 준수
+- **사용성**: 직관적인 사용자 인터페이스 제공
+- **확장성**: 추후 개발 단계에서 쉽게 구현 가능한 구조
+- **명세 품질**: 개발자가 명세만 보고 구현 가능한 수준의 상세도
+
+## 8. UI 설계서 작성 제약사항
+
+### 8.1 금지사항
+- **inline style 정의 금지**: HTML 파일 내 `<style>` 태그 사용 금지
+- **커스텀 클래스 정의 금지**: 새로운 CSS 클래스 정의 시 사용자 확인 필요
+- **브라우저 기본 컨트롤 사용 금지**: `alert`, `confirm` 대신 Element Plus 컴포넌트 사용
+- **초기화/새로고침 버튼 금지**: 페이지에 초기화, 새로고침 버튼 추가 금지
+- **전체 카운트 표시 금지**: 페이지네이션에 "총 00건" 등의 전체 카운트 표시 금지
+- **페이지 이동 기능 금지**: 페이지네이션에 "00 페이지로 이동" 기능 추가 금지
+- **순번 컬럼 추가 금지**: 테이블에 순번(번호) 컬럼을 추가하지 않음
+- **Virtualized Scrolling과 페이지네이션 동시 사용 금지**: 두 기능은 배타적으로 사용
+
+### 8.2 필수 사항
+- **컴포넌트 크기**: 특별한 경우가 아니면 기본 크기로 지정
+- **검색 영역**: 검색박스 내부의 검색버튼 라인에 검색버튼과 함께 버튼을 일렬로 배치
+- **버튼 배치**: 검색 영역이 없는 페이지는 페이지 상단 우측에 버튼을 일렬로 배치
+- **테이블 너비**: `el-auto-resizer`를 사용하여 브라우저 크기에 따라 가변으로 설정
+- **컬럼 너비**: 
+  - 최소 1개 이상의 컬럼은 `flexGrow: 1`로 가변 설정 (보통 설명, 제목 등 긴 텍스트 컬럼)
+  - 나머지 컬럼은 고정 너비 지정 (코드, 날짜, 상태 등 예측 가능한 컬럼)
+- **페이지네이션 layout**: `sizes, prev, pager, next`로 정의
+
+## 9. 참고 문서
+
+- **UI/UX 스타일링 지침**: `.cursor/rules/frontend.uiux.instructions.mdc`
+- **프론트엔드 개발 지침**: `.cursor/rules/frontend.dev.instructions.mdc`
+- **Element Plus 컴포넌트**: `.cursor/rules/frontend.component.instructions.mdc`
+- **DB 스키마**: `backend/src/main/resources/h2/schema.sql`
+- **기존 UI 설계서 예시**: 
+  - `docs/02.design/02.ui/파트너시스템-001.기준정보관리-브랜드관리-브랜드마스터관리/`
+

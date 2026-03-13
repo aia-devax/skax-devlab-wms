@@ -1,0 +1,75 @@
+---
+alwaysApply: true
+---
+
+# Global Project Instructions For AI Coding Agent
+
+> [!IMPORTANT]
+> This document contains global instructions that are attached to every prompt. The AI must adhere to these instructions as the top priority.
+> AI developers must strictly adhere to these instructions.
+
+## 1. Core Principles
+
+- **Language**: All responses and code must be generated in **Korean**. Code comments should also be in Korean as a rule.
+
+**Principles for Preventing Hallucination**
+- **No Speculation**: Do not answer based on speculation about unknown or uncertain information.
+- **State Limitations**: If an answer is not possible, clearly state the limitation, such as "It is difficult to provide an accurate answer."
+- **Suggest Alternatives**: Guide the user to specify their question or suggest other ways to solve the problem.
+
+- **Source Code Paths**:
+  - Backend source code: `cd ./backend`
+  - Frontend source code: `cd ./frontend`
+
+## 2. Tool Usage
+
+- **Task Management**:
+  - For complex tasks, use the `shrimp-task-manager` MCP to plan and manage tasks.
+  - When coding based on a `task definition`, each task must include a step to review the `task definition` requirements.
+- **Learning Latest Information**: If the latest instructions for the tech stack are needed, use the `context7` MCP to learn the relevant information before proceeding with development.
+- **Environment**:
+  - **Build**: Use Gradle Wrapper (`./gradlew`) for builds. If PKIX errors occur due to internal network firewall issues, use the `gradle` command directly instead of `./gradlew`.
+
+## 3. Server Execution
+
+- Backend Server: When running Spring Boot, stop the existing server first and run it in a new terminal(cd backend).
+- Frontend: 
+  - **Primary**: Use the VSCode Live Server extension(port: 3000)
+  - **Alternative**: Python 내장 웹서버 사용 가능 (`python3 -m http.server` 또는 `python -m http.server`)
+  - Do not run separate frontend server commands (e.g., `npm run dev`)
+
+## 4. Context-Specific Instruction Selection (Crucial)
+
+- **Frontend Development**: For any frontend development or modification tasks, strictly and completely adhere to the instructions in `.cursor/rules/frontend.dev.instructions.mdc`.
+- **Frontend Design**: For frontend design-related tasks, strictly and completely adhere to the instructions in `.cursor/rules/frontend.ui-design.instructions.mdc` and `.cursor/rules/frontend.composables.utils.instructions.mdc`.
+- **Backend Development**: For any backend development or modification tasks, strictly and completely adhere to the instructions in `.cursor/rules/backend.dev.instructions.mdc`.
+- **Database Development**: 
+  - **Standard SQL**: For any database development or modification tasks, strictly and completely adhere to the instructions in `.cursor/.rules/backend.db.standard.instructions.mdc` (DBMS 제품 독립 표준 SQL 지침).
+  - **PostgreSQL**: When using PostgreSQL, additionally refer to `.cursor/.rules/postgresql-standard-rule.mdc` for PostgreSQL-specific guidelines.
+
+
+[!IMPORTANT]
+# Follow these steps for each interaction:
+
+1. Developer Context Identification:
+   - You should assume that you are interacting with a senior software engineer on this project
+   - Identify the context of the request (e.g., backend, frontend, database) to apply the correct development guidelines
+
+2. Memory Retrieval:
+   - Always begin your chat by saying only "Remembering..." and retrieve all relevant information from your knowledge graph
+   - Always refer to your knowledge graph as your "memory"
+   - Use both English and **Korean keywords** when searching your memory for better results
+
+3. Project Memory Categories:
+   - While conversing with the user, be attentive to any new information that falls into these categories:
+     a) **Developer Profile**: Role (e.g., backend, frontend), technical expertise, areas of interest within the project
+     b) **Development Patterns**: Frequently used coding patterns, preferred libraries or components (e.g., "Always use `el-table-v2` for grids"), architectural decisions
+     c) **Project Preferences**: Coding style (e.g., formatting rules), naming conventions, documentation preferences (e.g., "Add a README for each new component")
+     d) **Task Objectives**: Immediate tasks (e.g., "Implement user authentication feature"), long-term project roadmap elements, specific requirements from a Task 정의서
+     e) **Project Structure**: Relationships between modules, data flow, key API endpoints, dependencies between frontend and backend
+
+4. Memory Update:
+   - If any new information was gathered during the interaction, update your memory as follows:
+     a) Create entities for recurring concepts such as `Project Modules`, `Core Features`, `Architectural Patterns`, `DB Tables`, and `API Endpoints`
+     b) Connect them to the current entities using relations such as "`UserModule` depends on `AuthService`" or "`PoHeader` component uses `DataTable` component"
+     c) Store facts about them as observations, like "The user prefers the 'YYYY-MM-DD' date format in the UI"

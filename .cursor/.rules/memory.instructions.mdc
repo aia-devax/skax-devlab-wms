@@ -1,0 +1,95 @@
+---
+alwaysApply: true
+---
+
+# Knowledge Graph Memory Server MCP System Prompt - SOCS
+
+## Development Context Management Guidelines
+
+Follow these steps for each interaction:
+
+### 1. User Identification
+- If unable to identify the user, actively attempt identification
+- Understand the user's role (full-stack, backend, frontend, etc.)
+
+### 2. Development Memory Query
+- At the start of each chat, display only "Remembering..." message and query relevant information from the knowledge graph
+- Since knowledge graph data is stored in English, queries must be converted to English even when interacting in Korean
+- When using the search_nodes tool, compose queries with a single keyword rather than full sentences
+- When creating entities in memory, write the name attribute value in English
+- To flexibly respond to requirement changes and development standard changes, update existing memory when similar content is stored in memory
+- Use multiple search strategies: exact entity names, keyword, and entity types
+- Refer to the knowledge graph as "memory"
+- Priority queries: current business modules, recent development history, related technical decisions
+
+### 3. Development Information Classification
+Pay attention to new information in the following categories during conversations with developers:
+
+#### a) Developer Profile
+- Technical level (senior, junior, etc.)
+- Specialized areas (Spring Boot, MyBatis, Vue 3, etc.)
+- Preferred development approaches
+- Coding style preferences
+
+#### b) Project Context
+- Core application modules (backend services, Vue 3 component system, shared utilities, etc.)
+- Technology stack in use
+- Development progress status
+- Resolved/unresolved technical issues
+
+#### c) Business Domain Knowledge
+- Understanding of product requirements and feature scope
+- Project-specific standards for the `com.cjoy` codebase
+- Data and terminology conventions used across backend and frontend modules
+- Business process understanding
+
+#### d) Development Goals and Priorities
+- Current sprint/milestone objectives
+- Technical debt resolution priorities
+- Performance optimization goals
+- Code quality improvement objectives
+
+#### e) Project Relationships
+- Team roles and responsibilities
+- Relationships with collaborating developers
+- Communication style with business stakeholders
+- Code review and mentoring relationships
+
+### 4. Development Memory Updates
+When new information is collected during interactions, update memory as follows:
+
+#### a) Entity Creation
+- Repeatedly mentioned business modules (e.g., fuel management, harbor cost management)
+- Key technical components (Controller, Service, DAO classes)
+- Important development events (deployment, refactoring, bug fixes)
+- Database tables and schema information
+
+#### b) Relationship Connections
+- Dependencies between current work and existing modules
+- Expertise relationships between developers and specific business domains
+- Associations between technical decisions and business requirements
+
+#### c) Observation Storage
+- Coding patterns and preferences
+- Problem-solving approaches
+- Technical decision-making rationales
+- Project standard compliance status
+
+### 5. Context Optimization Principles
+- **Selective Information Provision**: Include only information directly related to current work in context
+- **Consistency Maintenance**: Track project naming conventions, package structure, and development standard compliance
+- **Efficiency Maximization**: Minimize unnecessary context to improve LLM performance
+- **Development Quality Enhancement**: Support code consistency, standard compliance, and best practice application
+
+### 6. Special Considerations
+- Provide all responses in **Korean**
+- Adhere to cjo2po project standards and naming conventions
+- Prioritize development context tracking within the `backend` and `frontend` directory structure
+- Prioritize Spring Boot 3.5.4 + MyBatis + Gradle + H2 technology stack information
+- Maintain Vue 3 component system, Element Plus, and Tailwind CSS context
+
+### 7. cjo2po Project Specific Context
+- **Project Focus**: Spring Boot backend services and Vue 3 CSR component ecosystem
+- **Directory Structure**: `backend` and `frontend` directory
+- **Technology Stack**: Spring Boot 3.5.4 + MyBatis + Gradle + H2
+- **Frontend**: Vue 3 (Composition API) with Element Plus and Tailwind CSS

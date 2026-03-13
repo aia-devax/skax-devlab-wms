@@ -1,0 +1,238 @@
+---
+alwaysApply: false
+---
+# AI Coding Agent를 위한 Vue 3 컴포넌트 시스템 사용 가이드
+
+> [!IMPORTANT]
+> 이 가이드는 Vue 3 CSR 방식의 컴포넌트 시스템 사용법을 설명합니다.
+> AI developers must strictly adhere to these instructions.
+> 모든 컴포넌트는 Element Plus 기반으로 구현되며, CDN을 통해 로드됩니다.
+> Element Plus 에서 지원하는 Component 를 최대한 활용하고 Element Plus 에서 지원하지 않는 컴포넌트는 `frontend/components/common` 디렉토리에 구현해도 되지만 구현하기전에 사용자의 확인 후 생성합니다.
+
+## 1. 컴포넌트 구조 개요
+
+### 1.1 디렉토리 구조
+[TODO]
+
+## 2. 로컬 컴포넌트 사용 방법
+[TODO]
+
+## 3. Element Plus 컴포넌트 사용 지침
+
+> [!IMPORTANT]
+> AI 개발자는 Element Plus에서 제공하는 컴포넌트들을 우선적으로 사용해야 합니다. 별도의 JS 파일 생성 없이 템플릿에서 바로 사용하며, 커스텀 컴포넌트 개발 전에 반드시 Element Plus 기본 컴포넌트로 구현 가능한지 확인해야 합니다.
+
+### 3.1 기본 컴포넌트 (Basic)
+- **el-button**: 버튼 컴포넌트
+- **el-border**: 테두리 스타일 컴포넌트  
+- **el-color**: 색상 표시 컴포넌트
+- **el-container**: 레이아웃 컨테이너
+- **el-header**: 헤더 컨테이너
+- **el-aside**: 사이드바 컨테이너
+- **el-main**: 메인 컨텐츠 컨테이너
+- **el-footer**: 푸터 컨테이너
+- **el-icon**: 아이콘 컴포넌트
+- **el-layout**: 레이아웃 컴포넌트
+- **el-link**: 링크 컴포넌트
+- **el-text**: 텍스트 컴포넌트
+- **el-scrollbar**: 스크롤바 컴포넌트
+- **el-space**: 간격 컴포넌트
+- **el-splitter**: 분할 컴포넌트
+- **el-typography**: 타이포그래피 컴포넌트
+
+### 3.2 폼 컴포넌트 (Form)
+- **el-autocomplete**: 자동완성 입력
+- **el-cascader**: 계층형 선택기
+- **el-checkbox**: 체크박스
+- **el-checkbox-group**: 체크박스 그룹
+- **el-color-picker**: 색상 선택기
+- **el-date-picker**: 날짜 선택기
+- **el-datetime-picker**: 날짜시간 선택기
+- **el-form**: 폼 컨테이너
+- **el-form-item**: 폼 아이템
+- **el-input**: 입력 필드
+- **el-input-number**: 숫자 입력
+- **el-input-tag**: 태그 입력
+- **el-mention**: 멘션 입력
+- **el-radio**: 라디오 버튼
+- **el-radio-group**: 라디오 그룹
+- **el-rate**: 평점 컴포넌트
+- **el-select-v2**: 가상화된 선택 드롭다운
+- **el-slider**: 슬라이더
+- **el-switch**: 스위치
+- **el-time-picker**: 시간 선택기
+- **el-time-select**: 시간 선택
+- **el-transfer**: 전송 컴포넌트
+- **el-tree-select**: 트리 선택기
+- **el-upload**: 파일 업로드
+
+### 3.3 데이터 표시 컴포넌트 (Data)
+- **el-avatar**: 아바타
+- **el-badge**: 배지
+- **el-calendar**: 달력
+- **el-card**: 카드
+- **el-carousel**: 캐러셀
+- **el-collapse**: 접기/펼치기
+- **el-collapse-item**: 접기 아이템
+- **el-descriptions**: 설명 목록
+- **el-descriptions-item**: 설명 아이템
+- **el-empty**: 빈 상태
+- **el-image**: 이미지
+- **el-image-viewer**: 이미지 뷰어
+- **el-infinite-scroll**: 무한 스크롤
+- **el-pagination**: 페이지네이션
+- **el-progress**: 진행률 표시
+- **el-result**: 결과 페이지
+- **el-skeleton**: 스켈레톤 로딩
+- **el-table-column**: 테이블 컬럼
+- **el-table-v2**: 테이블
+- **el-tag**: 태그
+- **el-timeline**: 타임라인
+- **el-timeline-item**: 타임라인 아이템
+- **el-tour**: 가이드 투어
+- **el-tree-v2**: 트리
+- **el-statistic**: 통계 표시
+- **el-segmented**: 세그먼트 컨트롤
+
+### 3.4 네비게이션 컴포넌트 (Navigation)
+- **el-affix**: 고정 위치
+- **el-anchor**: 앵커 링크
+- **el-backtop**: 맨 위로 버튼
+- **el-breadcrumb**: 브레드크럼
+- **el-breadcrumb-item**: 브레드크럼 아이템
+- **el-dropdown**: 드롭다운 메뉴
+- **el-dropdown-menu**: 드롭다운 메뉴 컨테이너
+- **el-dropdown-item**: 드롭다운 아이템
+- **el-menu**: 메뉴
+- **el-menu-item**: 메뉴 아이템
+- **el-menu-item-group**: 메뉴 아이템 그룹
+- **el-sub-menu**: 서브 메뉴
+- **el-page-header**: 페이지 헤더
+- **el-steps**: 단계 표시
+- **el-step**: 단계 아이템
+- **el-tabs**: 탭
+- **el-tab-pane**: 탭 패널
+
+### 3.5 피드백 컴포넌트 (Feedback)
+- **el-alert**: 알림
+- **el-dialog**: 다이얼로그
+- **el-drawer**: 드로어
+- **el-loading**: 로딩
+- **el-message**: 메시지 (프로그래매틱)
+- **el-message-box**: 메시지 박스 (프로그래매틱)
+- **el-notification**: 알림 (프로그래매틱)
+- **el-popconfirm**: 팝업 확인
+- **el-popover**: 팝오버
+- **el-tooltip**: 툴팁
+
+### 3.6 기타 컴포넌트 (Others)
+- **el-divider**: 구분선
+- **el-watermark**: 워터마크
+
+### 3.7 필수 사용 패턴
+
+**AI 개발자는 다음 패턴을 반드시 준수해야 합니다:**
+
+```html
+<!-- 표준 Element Plus 사용 패턴 -->
+<template>
+  <div>
+    <!-- 버튼: type 속성 필수 지정 -->
+    <el-button type="primary" @click="handleClick">클릭</el-button>
+    
+    <!-- 폼: label-width 필수 지정 -->
+    <el-form :model="form" label-width="120px">
+      <el-form-item label="이름">
+        <el-input v-model="form.name"></el-input>
+      </el-form-item>
+      <el-form-item label="날짜">
+        <el-date-picker v-model="form.date" type="date"></el-date-picker>
+      </el-form-item>
+    </el-form>
+    
+    <!-- 테이블: width 100% 필수 -->
+    <el-table :data="tableData" style="width: 100%">
+      <el-table-column prop="name" label="이름" width="180"></el-table-column>
+      <el-table-column prop="address" label="주소"></el-table-column>
+    </el-table>
+    
+    <!-- 페이지네이션: 표준 layout 사용 -->
+    <el-pagination
+      v-model:current-page="currentPage"
+      :page-size="pageSize"
+      :total="total"
+      layout="total, sizes, prev, pager, next, jumper">
+    </el-pagination>
+  </div>
+</template>
+```
+
+### 3.8 프로그래매틱 컴포넌트 필수 사용법
+
+**AI 개발자는 다음 프로그래매틱 API를 정확히 사용해야 합니다:**
+
+```javascript
+// 메시지 표시 - 필수 한국어 메시지
+ElMessage.success('성공했습니다!');
+ElMessage.error('오류가 발생했습니다!');
+ElMessage.warning('주의가 필요합니다!');
+ElMessage.info('정보를 확인하세요!');
+
+// 확인 다이얼로그 - 필수 한국어 버튼 텍스트
+ElMessageBox.confirm('정말 삭제하시겠습니까?', '확인', {
+  confirmButtonText: '확인',
+  cancelButtonText: '취소',
+  type: 'warning'
+}).then(() => {
+  // 확인 시 실행
+}).catch(() => {
+  // 취소 시 실행
+});
+
+// 알림 - 필수 title과 message 설정
+ElNotification({
+  title: '알림',
+  message: '새로운 메시지가 있습니다.',
+  type: 'info',
+  duration: 4500
+});
+```
+
+### 3.9 아이콘 사용 지침
+
+**AI 개발자는 `@element-plus/icons-vue` 아이콘을 다음과 같이 사용해야 합니다:**
+
+```html
+<template>
+  <!-- 아이콘 직접 사용 - el-icon으로 감싸기 필수 -->
+  <el-icon><Search /></el-icon>
+  <el-icon><Edit /></el-icon>
+  <el-icon><Delete /></el-icon>
+  
+  <!-- 버튼에 아이콘 추가 - :icon 속성 사용 -->
+  <el-button type="primary" :icon="Search">검색</el-button>
+  <el-button type="success" :icon="Edit">수정</el-button>
+  <el-button type="danger" :icon="Delete">삭제</el-button>
+</template>
+
+<script>
+// CDN 환경에서는 전역 아이콘 사용
+const { Search, Edit, Delete, Plus, Minus, Close, Check } = ElementPlusIconsVue;
+
+export default {
+  // 컴포넌트 정의에서 아이콘 등록
+  components: {
+    Search, Edit, Delete, Plus, Minus, Close, Check
+  }
+  // ... 나머지 컴포넌트 로직
+}
+</script>
+```
+
+**필수 준수 사항:**
+- 모든 아이콘은 `ElementPlusIconsVue` 전역 객체에서 가져와야 합니다
+- 아이콘을 직접 사용할 때는 반드시 `<el-icon>` 태그로 감싸야 합니다
+- 버튼에 아이콘을 추가할 때는 `:icon` 속성을 사용해야 합니다
+- 컴포넌트에서 사용하는 모든 아이콘은 `components` 옵션에 등록해야 합니다.
+- 특별한 경우가 아니면 size 옵션은 따로 지정하지 않습니다(Default Size 로 사용).
+- **가상 스크롤링과 페이지네이션은 동시에 사용하면 안됩니다. 상황이나 요구사항에 맞게 둘중 하나만 사용합니다.**
