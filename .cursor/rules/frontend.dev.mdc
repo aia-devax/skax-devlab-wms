@@ -1,0 +1,154 @@
+---
+description: "Vue 3 CDN Frontend 개발 가이드 | Vue 3 CDN frontend development guide"
+globs: ["frontend/**/*.js", "frontend/**/*.html"]
+alwaysApply: false
+---
+
+# Frontend 개발 지침
+
+> [!IMPORTANT]
+> 당신은 Vue 3 CDN, Element Plus 전문가입니다.
+> 모든 프론트엔드 개발에 이 지침을 적용하세요.
+
+## 1. 아키텍처 및 기술 스택
+
+**핵심 아키텍처**:
+- **방식**: Vue 3 CSR (Client-Side Rendering), NO Build Process
+- **실행**: VSCode Live Server 또는 Python 웹서버 (port 3000)
+- **모듈 시스템**: ES6 Modules (import/export)
+
+**기술 스택**:
+- Vue: v3.5.18 (CDN)
+- Vue Router: v4.5.1 (CDN, hash history)
+- Element Plus: v2.11.4 (CDN)
+- Tailwind CSS: v3.4.17 (CDN)
+- Axios: v1.11.0 (CDN)
+- Icons: @element-plus/icons-vue (CDN)
+
+**금지 대상**: jQuery, TypeScript, Pinia, Vite, npm 빌드, fetch API
+
+## 2. 디렉토리 구조
+
+```
+frontend/
+├── index.html              # 메인 HTML (모든 CDN 라이브러리)
+├── app.js                  # Vue 앱 초기화
+├── router.js               # Vue Router 설정
+├── store.js                # 전역 상태 (reactive API)
+├── api.js                  # Axios 설정
+├── components/             # 컴포넌트
+├── views/                  # 페이지 컴포넌트
+├── composables/            # Vue 3 Composables
+├── utils/                  # 유틸리티
+├── styles/                 # CSS
+└── assets/                 # 이미지, 아이콘
+```
+
+## 3. 핵심 파일 규칙
+
+### 3.1 index.html
+
+- 모든 CDN 라이브러리 선언
+- Element Plus 한글 로케일 설정: `locale/ko.js`
+- Tailwind CSS: `cdn.tailwindcss.com/3.4.17`
+- Axios 포함 (fetch API 금지)
+
+### 3.2 app.js (Vue 초기화)
+
+- createApp으로 Vue 앱 생성
+- router, store 플러그인 등록
+- 전역 에러 핸들러 설정
+
+→ 상세 코드: `fe-scaffold` Skill 참조
+
+### 3.3 router.js (라우팅)
+
+- createWebHashHistory (hash 모드)
+- 라우트 가드: 인증 확인
+- 동적 import로 컴포넌트 로드
+
+### 3.4 api.js (Axios 설정)
+
+- baseURL: `http://localhost:8080/api`
+- 요청 인터셉터: JWT 토큰 추가
+- 응답 인터셉터: 401 처리
+
+### 3.5 store.js (전역 상태)
+
+- reactive API 사용 (Pinia 대신)
+- user, token, isLoading 상태 관리
+- localStorage 연동
+
+## 4. 컴포넌트 규칙
+
+**defineComponent 사용**:
+```javascript
+const { defineComponent } = Vue;
+
+export default defineComponent({
+    name: 'ComponentName',
+    props: { /* 필수: 명시적 정의 */ },
+    emits: ['submit', 'cancel'],
+    template: `<!-- HTML 템플릿 -->`,
+    setup(props, { emit }) {
+        // Composition API
+        return { /* 반환값 */ };
+    }
+});
+```
+
+→ 상세 패턴: `fe-component` Skill 참조
+
+## 5. Composables 규칙
+
+**명명**: use* 접두사 필수 (useApi, useCrud, useAuth, useSearch 등)
+
+Composables는 로직 재사용을 위한 함수:
+- useApi: API 호출 및 에러 처리
+- useCrud: 목록/생성/수정/삭제 통합
+- useAuth: 인증 상태 관리
+- useSearch: 검색 필터 관리
+
+→ 상세 패턴: `fe-composable-util`, `fe-composable-crud` Skill 참조
+
+## 6. 라이브러리 안전성
+
+**CDN 라이브러리 로드 확인** (app.js 시작 전):
+```javascript
+if (!window.Vue) throw new Error('Vue 라이브러리 로드 실패');
+if (!window.ElementPlus) throw new Error('Element Plus 라이브러리 로드 실패');
+if (!window.axios) throw new Error('Axios 라이브러리 로드 실패');
+```
+
+## 7. 코드 스타일
+
+| 항목 | 규칙 | 예시 |
+|------|------|------|
+| 변수/함수 | camelCase | `userName`, `handleClick()` |
+| 컴포넌트 | PascalCase | `UserCard`, `PageHeader` |
+| 상수 | UPPER_SNAKE_CASE | `MAX_PAGE_SIZE` |
+| 주석 | 한국어 | `// 사용자 정보 로드` |
+| 들여쓰기 | 4 spaces | - |
+
+## 8. 페이지 패턴
+
+### List 페이지 (목록/검색)
+- 검색 폼 + 데이터 테이블 + 페이징
+- useCrud + useSearch 조합
+
+### Edit 페이지 (생성/수정 통합)
+- route params로 id 확인
+- isEdit 플래그로 생성/수정 구분
+
+→ 상세 패턴: `fe-page-crud` Skill 참조
+
+## 9. 개발 체크리스트
+
+- [ ] index.html: CDN 라이브러리 모두 로드되는가?
+- [ ] Vue 3: defineComponent로 컴포넌트 작성
+- [ ] 라우팅: createWebHashHistory 사용
+- [ ] API: Axios 사용, fetch API 금지
+- [ ] 상태: reactive API로 전역 상태 관리
+- [ ] Composables: use* 접두사 명명
+- [ ] 코드: camelCase 변수, PascalCase 컴포넌트
+- [ ] 주석: 한국어
