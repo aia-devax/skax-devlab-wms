@@ -231,6 +231,13 @@ Ctrl + L  (또는 Cmd + L)
 │   ├── review.md         ← 실무
 │   ├── pr.md             ← 실무
 │   └── hotfix.md         ← 실무
+├── agents/         ← 7개 서브에이전트 (Cursor 공식 포맷)
+│   ├── root.md           ← Root Agent (오케스트레이터)
+│   ├── backend.md        ← BE Agent (Spring Boot)
+│   ├── backend-test.md   ← BE Test Agent (파괴적 검증)
+│   ├── frontend.md       ← FE Agent (Vue 3 CDN)
+│   ├── frontend-test.md  ← FE Test Agent (UI 검증)
+│   ├── db.md             ← DB Agent (PostgreSQL)
+│   └── infra.md          ← Infra Agent (DevOps)
 ├── GUIDE.md        ← 이 파일
-└── AGENTS.md       ← 7-Agent 구성 정의
 ```
