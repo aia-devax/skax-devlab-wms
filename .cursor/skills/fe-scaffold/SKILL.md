@@ -56,27 +56,30 @@ Vue 3 CDN 기반 프로젝트의 초기 파일 구조를 생성합니다. index.
 ### app.js
 
 ```javascript
-const { createApp } = Vue;
 import router from './router.js';
-import store from './store.js';
 
+// CDN 라이브러리 로드 확인
+if (!window.Vue) throw new Error('Vue 라이브러리 로드 실패');
+if (!window.ElementPlus) throw new Error('Element Plus 라이브러리 로드 실패');
+if (!window.axios) throw new Error('Axios 라이브러리 로드 실패');
+
+const { createApp, defineAsyncComponent } = Vue;
+
+// defineAsyncComponent 사용: () => import() 직접 등록 시 [object Promise] 렌더링 버그 방지
 const app = createApp({
     template: `<AppLayout></AppLayout>`,
     components: {
-        AppLayout: () => import('./components/layout/AppLayout.js')
-    },
-    setup() {
-        // 전역 에러 핸들러
-        app.config.errorHandler = (err) => {
-            console.error('Global Error:', err);
-            ElMessage.error('오류가 발생했습니다.');
-        };
-
-        return {};
+        AppLayout: defineAsyncComponent(() => import('./components/layout/AppLayout.js'))
     }
 });
 
-app.use(ElementPlus);
+// 전역 에러 핸들러 (createApp 이후에 설정)
+app.config.errorHandler = (err) => {
+    console.error('Global Error:', err);
+    ElMessage.error('오류가 발생했습니다.');
+};
+
+app.use(ElementPlus, { locale: ElementPlusLocaleKo });
 app.use(router);
 
 app.mount('#app');
@@ -85,13 +88,16 @@ app.mount('#app');
 ### router.js
 
 ```javascript
+// 모든 모듈 라우트 중앙 관리 (분산 금지)
 const { createRouter, createWebHashHistory } = VueRouter;
 
 const routes = [
     { path: '/', component: () => import('./views/Home.js') },
     { path: '/login', component: () => import('./views/auth/Login.js') },
-    { path: '/user/list', component: () => import('./views/user/List.js') },
-    { path: '/user/edit/:id?', component: () => import('./views/user/Edit.js') },
+    // 모듈 라우트: views/{module}/pages/{Page}.js
+    { path: '/user/list', component: () => import('./views/user/pages/List.js') },
+    { path: '/user/create', component: () => import('./views/user/pages/Create.js') },
+    { path: '/user/edit/:id?', component: () => import('./views/user/pages/Edit.js') },
 ];
 
 const router = createRouter({
@@ -282,11 +288,12 @@ export default defineComponent({
 
 ```
 frontend/
-├── index.html              # 메인 HTML
+├── index.html              # 메인 HTML (CDN 라이브러리, type="module" 진입점)
 ├── app.js                  # Vue 앱 초기화
-├── router.js               # Vue Router 설정
+├── router.js               # Vue Router 설정 (모든 라우트 중앙 관리)
 ├── api.js                  # Axios 설정
 ├── store.js                # 전역 상태 관리
+├── sidebar.js              # 사이드바 메뉴 구성 (신규 모듈 메뉴 등록)
 ├── styles/
 │   └── main.css            # 전역 스타일
 ├── components/
@@ -297,9 +304,12 @@ frontend/
 │   ├── Home.js
 │   ├── auth/
 │   │   └── Login.js
-│   └── user/
-│       ├── List.js
-│       └── Edit.js
+│   └── {module}/           # 모듈별 디렉토리
+│       ├── pages/          # 페이지 컴포넌트
+│       │   ├── List.js
+│       │   ├── Create.js
+│       │   └── Edit.js
+│       └── components/     # 모듈 전용 컴포넌트
 └── composables/            # Vue 3 Composables
 ```
 
