@@ -87,21 +87,28 @@ frontend/
 ### 3.3 router.js (라우팅)
 
 - `createWebHashHistory` (hash 모드)
-- 라우트 가드: 인증 확인
 - 동적 import로 페이지 컴포넌트 로드: `() => import('./views/{module}/pages/List.js')`
 - **모든 모듈 라우트는 이 파일에 중앙 등록** (분산 금지)
+- 공개 경로에 `meta: { public: true }` 지정 (현재 `/login`만 해당)
+- **라우트 가드 규칙**:
+  - token 없음 + 비공개 페이지 → `/login` 리다이렉트
+  - token 있음 + `/login` 접근 → `/` 홈으로 리다이렉트 (이중 로그인 방지)
+  - `http://localhost:3000` 최초 진입 시 token이 없으면 즉시 로그인 페이지로 이동
 
 ### 3.4 api.js (Axios 설정)
 
 - `baseURL: 'http://localhost:8080/api'`
-- 요청 인터셉터: JWT 토큰 추가
-- 응답 인터셉터: 401 처리 → localStorage 토큰 삭제 후 로그인 이동
+- 요청 인터셉터: `localStorage.getItem('token')` → `Authorization: Bearer` 헤더 추가
+- 응답 인터셉터: **401 또는 403** 수신 시 → `token`, `refreshToken` 삭제 후 `/#/login` 이동
+- 응답 정상 시 `response.data` 반환 (Axios 래핑 해제)
+
+> ⚠️ Spring Security는 인증 미설정 시 403을 반환하므로, **401과 403을 모두 처리**해야 합니다.
 
 ### 3.5 store.js (전역 상태)
 
 - `reactive` API 사용 (Pinia 대신)
 - `user`, `token`, `isLoading` 상태 관리
-- `localStorage` 연동 (JWT 토큰 저장/삭제)
+- `localStorage` 연동: `token`(accessToken), `refreshToken` 별도 저장/삭제
 
 ### 3.6 sidebar.js (메뉴 구성)
 
@@ -203,7 +210,45 @@ if (!window.axios) throw new Error('Axios 라이브러리 로드 실패');
 
 → 상세 패턴: `fe-page-crud` Skill 참조
 
-## 10. 에러 처리 및 품질 기준
+## 10. 인증 흐름
+
+### 10.1 FE ↔ BE 인증 필드 매핑
+
+| 항목 | FE 필드명 | BE 필드명 | 설명 |
+|------|-----------|-----------|------|
+| 로그인 요청 | `userid`, `password` | `userid`, `password` | BE `adm_userinfo.userid` 기준 |
+| AccessToken | `accessToken` | `accessToken` | `localStorage('token')`에 저장 |
+| RefreshToken | `refreshToken` | `refreshToken` | `localStorage('refreshToken')`에 별도 저장 |
+| 사용자 정보 | `{ userid, username, usergroupcode }` | 동일 | `store.user`에 객체로 저장 |
+
+### 10.2 인증 전체 흐름
+
+```
+http://localhost:3000 접속 → Vue Router 초기화 → beforeEach 가드
+  ├─ token 없음 + 비공개 페이지(/) → /login 리다이렉트
+  │    └─ Login.js → useAuth.login(userid, password)
+  │         └─ POST /api/auth/login → accessToken + refreshToken 발급
+  │              └─ store에 token/user 저장 → / 홈으로 이동
+  ├─ token 있음 + /login 접근 → / 홈으로 리다이렉트 (이중 로그인 방지)
+  └─ token 있음 + 비공개 페이지
+       └─ api.js 인터셉터가 Bearer 토큰 첨부
+            ├─ 정상 응답 → 화면 렌더링
+            └─ 401/403 응답 → token 삭제 → /login 리다이렉트
+```
+
+### 10.4 라우트 meta 규칙
+
+- 공개 경로: `meta: { public: true }` 명시 (예: `/login`)
+- 비공개 경로: `meta` 생략 (기본값 = 인증 필요)
+- 신규 공개 페이지 추가 시 반드시 `meta: { public: true }` 지정
+
+### 10.3 AppLayout 로그인 분기
+
+- `AppLayout.js`에서 현재 경로가 `/login`이면 **헤더/사이드바 없이** `<router-view>`만 렌더링
+- 로그인 이외 경로에서는 헤더(사용자명 표시, 로그아웃) + 사이드바 + 콘텐츠 영역 렌더링
+- 로그아웃은 `useAuth().logout()` 사용 (localStorage 직접 조작 금지)
+
+## 11. 에러 처리 및 품질 기준
 
 **모든 API 호출 필수 적용**:
 ```javascript
@@ -221,7 +266,7 @@ try {
 - 로딩 상태: `v-loading` 디렉티브 또는 `loading` ref로 UI 반영 필수
 - 에러 메시지: 사용자 친화적 한국어
 
-## 11. 개발 체크리스트
+## 12. 개발 체크리스트
 
 - [ ] index.html: CDN 로딩 순서 준수 (Vue → VueRouter → ElementPlus → Axios)
 - [ ] Vue 3: `const { defineComponent } = Vue;` 전역 변수 사용
@@ -237,3 +282,7 @@ try {
 - [ ] 로딩 상태: UI에 반드시 반영
 - [ ] 코드: camelCase 변수, PascalCase 컴포넌트
 - [ ] 주석: 한국어
+- [ ] 인증: api.js에서 **401 + 403** 모두 처리
+- [ ] 인증: useAuth로 로그인/로그아웃 (localStorage 직접 조작 금지)
+- [ ] 인증: AppLayout에서 /login 경로일 때 레이아웃 숨김
+- [ ] 인증: 로그인 요청 필드명 BE와 일치 (userid, password)

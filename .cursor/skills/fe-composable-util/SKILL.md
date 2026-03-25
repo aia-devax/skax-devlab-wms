@@ -86,82 +86,92 @@ setup() {
 
 ### useAuth (인증)
 
+> ⚠️ BE API 필드명 매핑에 주의: `userid`(소문자), `accessToken`, `refreshToken`
+
 ```javascript
 // composables/useAuth.js
 import api from '../api.js';
 import store from '../store.js';
 
+const { computed } = Vue;
+
 export const useAuth = () => {
-    const isAuthenticated = Vue.computed(() => !!store.token);
-    const currentUser = Vue.computed(() => store.user);
+    const isAuthenticated = computed(() => !!store.token);
+    const currentUser = computed(() => store.user);
 
     /**
      * 로그인
-     * @param {string} email 이메일
-     * @param {string} password 비밀번호
-     * @returns {Promise}
+     * BE POST /api/auth/login 호출
+     * 요청: { userid, password }
+     * 응답: { result_code, data: { accessToken, refreshToken, userid, username, usergroupcode } }
      */
-    const login = async (email, password) => {
+    const login = async (userId, password) => {
         try {
-            const response = await api.post('/auth/login', { email, password });
-            store.setToken(response.token);
-            store.setUser(response.user);
+            const response = await api.post('/auth/login', {
+                userid: userId,
+                password: password
+            });
+            const data = response.data || response;
+
+            // accessToken → localStorage('token')에 저장
+            store.setToken(data.accessToken);
+            // 사용자 정보 객체로 저장
+            store.setUser({
+                userid: data.userid,
+                username: data.username,
+                usergroupcode: data.usergroupcode
+            });
+            // refreshToken은 별도 저장
+            if (data.refreshToken) {
+                localStorage.setItem('refreshToken', data.refreshToken);
+            }
+
             ElMessage.success('로그인되었습니다.');
-            return response;
-        } catch (error) {
-            ElMessage.error('로그인에 실패했습니다.');
-            throw error;
+            return data;
+        } catch (err) {
+            ElMessage.error(err.response?.data?.result_message || '로그인에 실패했습니다.');
+            throw err;
         }
     };
 
     /**
      * 로그아웃
+     * token, refreshToken 모두 삭제 후 /login 이동
      */
     const logout = () => {
         store.setToken(null);
         store.setUser(null);
+        localStorage.removeItem('refreshToken');
         ElMessage.success('로그아웃되었습니다.');
+        window.location.hash = '#/login';
     };
 
     /**
      * 토큰 갱신
-     * @returns {Promise}
+     * BE POST /api/auth/refresh 호출
+     * 요청: { refreshToken }
+     * 응답: { result_code, data: { accessToken } }
      */
     const refreshToken = async () => {
-        try {
-            const response = await api.post('/auth/refresh');
-            store.setToken(response.token);
-            return response;
-        } catch (error) {
+        const savedRefreshToken = localStorage.getItem('refreshToken');
+        if (!savedRefreshToken) {
             logout();
-            throw error;
+            return;
         }
-    };
-
-    /**
-     * 회원가입
-     * @param {object} userData 사용자 정보 (email, password, name 등)
-     * @returns {Promise}
-     */
-    const register = async (userData) => {
         try {
-            const response = await api.post('/auth/register', userData);
-            ElMessage.success('회원가입되었습니다.');
-            return response;
-        } catch (error) {
-            ElMessage.error('회원가입에 실패했습니다.');
-            throw error;
+            const response = await api.post('/auth/refresh', {
+                refreshToken: savedRefreshToken
+            });
+            const data = response.data || response;
+            store.setToken(data.accessToken);
+            return data;
+        } catch (err) {
+            logout();
+            throw err;
         }
     };
 
-    return {
-        isAuthenticated,
-        currentUser,
-        login,
-        logout,
-        refreshToken,
-        register
-    };
+    return { isAuthenticated, currentUser, login, logout, refreshToken };
 };
 ```
 
@@ -171,7 +181,7 @@ setup() {
     const { isAuthenticated, currentUser, login, logout } = useAuth();
 
     const handleLogin = async () => {
-        await login('user@example.com', 'password123');
+        await login('admin', 'admin123');  // userid 기반 (email 아님)
     };
 
     return { isAuthenticated, currentUser, handleLogin, logout };
