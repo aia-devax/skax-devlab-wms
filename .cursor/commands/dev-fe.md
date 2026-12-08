@@ -22,10 +22,10 @@ Composable, 페이지 로직, API 연동을 단계별로 구현합니다.
 
 ### Step 2: 페이지 로직 구현
 - Skills: fe-page-crud
-- List.html: 목록 조회, 검색, 필터, 페이징
-- Create.html: 폼 유효성, 저장 로직
-- Edit.html: 기존 데이터 로드, 업데이트
-- Dialog 컴포넌트: 삭제 확인, 선택 로직
+- `views/{module}/pages/List.js`: 목록 조회, 검색, 필터, 페이징
+- `views/{module}/pages/Create.js`: 폼 유효성, 저장 로직
+- `views/{module}/pages/Edit.js`: 기존 데이터 로드, 업데이트
+- `views/{module}/components/{Module}Dialog.js`: 삭제 확인, 선택 로직
 
 ### Step 3: API 연동
 - Skills: fe-composable-util
@@ -39,15 +39,15 @@ Composable, 페이지 로직, API 연동을 단계별로 구현합니다.
   - 로컬 상태 관리 (ref, reactive)
   - 에러 핸들링
 
-- **frontend/views/{module}/pages/** (모두 완성)
-  - List.html: API 호출 + 테이블 렌더링
-  - Create.html: 폼 제출 + 저장
-  - Edit.html: 데이터 로드 + 수정
+- **frontend/views/{module}/pages/** (모두 완성, `.js` 확장자)
+  - List.js: API 호출 + 테이블 렌더링
+  - Create.js: 폼 제출 + 저장
+  - Edit.js: 데이터 로드 + 수정
 
-- **frontend/views/{module}/components/** (모두 완성)
-  - 폼 유효성 로직
-  - 테이블 이벤트 핸들러
-  - 다이얼로그 상태 관리
+- **frontend/views/{module}/components/** (모두 완성, `.js` 확장자)
+  - {Module}Form.js: 폼 유효성 로직
+  - {Module}Table.js: 테이블 이벤트 핸들러
+  - {Module}Dialog.js: 다이얼로그 상태 관리
 
 ## 체크포인트
 - [ ] Composable이 useApi() 기반으로 작성되었는가?

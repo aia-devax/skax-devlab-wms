@@ -15,12 +15,12 @@ description: "List 및 Edit 전체 페이지 패턴 | Complete List and Edit pag
 ### List 페이지
 
 ```javascript
-// views/user/List.js
+// views/user/pages/List.js
 const { defineComponent, onMounted } = Vue;
-import { useRouter } from 'vue-router';
-import { useCrud } from '../../composables/useCrud.js';
-import { useSearch } from '../../composables/useSearch.js';
-import { useTable } from '../../composables/useTable.js';
+const { useRouter } = VueRouter;  // CDN 전역 변수 사용 (import 금지)
+import { useCrud } from '../../../composables/useCrud.js';
+import { useSearch } from '../../../composables/useSearch.js';
+import { useTable } from '../../../composables/useTable.js';
 
 export default defineComponent({
     name: 'UserList',
@@ -179,10 +179,10 @@ export default defineComponent({
 ### Edit 페이지 (생성/수정 통합)
 
 ```javascript
-// views/user/Edit.js
+// views/user/pages/Edit.js
 const { defineComponent, ref, onMounted, computed } = Vue;
-import { useRoute, useRouter } from 'vue-router';
-import { useCrud } from '../../composables/useCrud.js';
+const { useRoute, useRouter } = VueRouter;  // CDN 전역 변수 사용 (import 금지)
+import { useCrud } from '../../../composables/useCrud.js';
 
 export default defineComponent({
     name: 'UserEdit',
@@ -349,11 +349,13 @@ export default defineComponent({
 
 ## 사용 가이드
 
-1. **List 페이지 생성**: `views/[domain]/List.js`
-2. **Edit 페이지 생성**: `views/[domain]/Edit.js`
-3. **라우트 등록**: `router.js`에 경로 추가
-4. **API 경로**: `/[domain]/list`, `/[domain]`, `/[domain]/{id}`
-5. **Composables 사용**: useCrud, useSearch, useTable
+1. **List 페이지 생성**: `views/{module}/pages/List.js`
+2. **Create 페이지 생성**: `views/{module}/pages/Create.js`
+3. **Edit 페이지 생성**: `views/{module}/pages/Edit.js`
+4. **라우트 등록**: `router.js`에 경로 추가 (중앙 관리)
+5. **메뉴 등록**: `sidebar.js`에 메뉴 항목 추가
+6. **API 경로**: `/[domain]/list`, `/[domain]`, `/[domain]/{id}`
+7. **Composables 사용**: useCrud, useSearch, useTable (로컬 import 허용)
 
 ## 체크리스트
 

@@ -28,23 +28,22 @@ description: "구현: 신규 모듈 초기 구성 | Production: New Module Scaff
 ### Step 3: 기존 코드와 통합
 
 #### 3a: 라우팅 통합 (FE)
-- frontend/main.js 업데이트
+- `frontend/router.js` 업데이트 (중앙 라우팅 파일)
 - routes 배열에 신규 모듈 라우트 추가
 
 **예시:**
 ```javascript
+// frontend/router.js
 routes: [
   // ... 기존 라우트
-  {
-    path: '/inbound',
-    component: () => import('./views/inbound/pages/List.html'),
-    meta: { title: '입고 관리' }
-  }
+  { path: '/inbound/list', component: () => import('./views/inbound/pages/List.js'), meta: { title: '입고 관리' } },
+  { path: '/inbound/create', component: () => import('./views/inbound/pages/Create.js') },
+  { path: '/inbound/edit/:id?', component: () => import('./views/inbound/pages/Edit.js') }
 ]
 ```
 
 #### 3b: 메뉴 통합 (FE)
-- frontend/sidebar.js 업데이트
+- `frontend/sidebar.js` 업데이트 (신규 모듈 메뉴 필수 등록)
 - 메뉴 항목 추가 (계층 구조)
 
 **예시:**
@@ -75,11 +74,15 @@ routes: [
 
 ## 산출물
 - **All files from /init-module**
+- **신규 생성 파일:**
+  - `frontend/views/{module}/pages/List.js`
+  - `frontend/views/{module}/pages/Create.js`
+  - `frontend/views/{module}/pages/Edit.js`
+  - `frontend/views/{module}/components/{Module}Form.js`
 - **Updated files:**
-  - frontend/main.js (라우팅)
-  - frontend/sidebar.js (메뉴)
-  - backend/pom.xml (필요시 의존성)
-  - database/init.sql (스키마)
+  - `frontend/router.js` (라우트 추가)
+  - `frontend/sidebar.js` (메뉴 추가)
+  - `database/init.sql` (스키마)
 
 - **Scaffold Report:**
   - scaffold-{module}-{date}.md
